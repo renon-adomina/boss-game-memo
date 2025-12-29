@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ボス攻略</title>
+    <style>
+        body { font-family: "Helvetica Neue", Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; background-color: #f4f4f9; color: #333; }
+        h1 { text-align: center; margin-bottom: 20px; }
+        
+        /* 検索バーのデザイン */
+        .search-container { text-align: right; margin-bottom: 20px; }
+        .search-input { padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 200px; }
+        .search-btn { padding: 8px 15px; background: #555; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .reset-link { margin-left: 10px; color: #d9534f; text-decoration: none; font-size: 0.9em; }
+
+        .form-container { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        input, textarea { width: 100%; padding: 12px; margin: 8px 0 20px; box-sizing: border-box; border: 1px solid #ddd; border-radius: 4px; font-size: 16px; }
+        /* 検索窓のスタイル上書き防止 */
+        .form-container input, .form-container textarea { margin: 8px 0 20px; }
+
+        button.add-btn { width: 100%; background-color: #333; color: white; padding: 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        button.add-btn:hover { background-color: #555; }
+        
+        .memo-card { background: white; border-left: 6px solid #d9534f; margin-bottom: 20px; padding: 20px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); position: relative; transition: all 0.3s; }
+        .memo-card.cleared { background-color: #e8f5e9; border-left-color: #28a745; opacity: 0.8; }
+        .memo-card.cleared .boss-name { text-decoration: line-through; color: #28a745; }
+
+        .game-title { font-size: 0.85em; color: #888; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+        .boss-name { font-size: 1.4em; font-weight: bold; margin: 10px 0; color: #d9534f; }
+        .memo-text { white-space: pre-wrap; line-height: 1.6; color: #555; }
+        
+        .actions { position: absolute; top: 20px; right: 20px; display: flex; gap: 10px; }
+        .btn { padding: 6px 12px; text-decoration: none; border-radius: 4px; font-size: 0.85em; cursor: pointer; border: none; }
+        .toggle-btn { background-color: #fff; border: 1px solid #28a745; color: #28a745; }
+        .toggle-btn:hover { background-color: #28a745; color: white; }
+        .delete-btn { background-color: #fff; border: 1px solid #999; color: #999; }
+        .delete-btn:hover { background-color: #999; color: white; }
+        .memo-card.cleared .toggle-btn { background-color: #28a745; color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="search-container">
+        <form action="/" method="GET" style="display:inline;">
+            <input type="text" name="q" class="search-input" placeholder="ゲーム名・ボス名を検索..." value="{{ search_query if search_query else '' }}">
+            <button type="submit" class="search-btn">検索</button>
+        </form>
+        {% if search_query %}
+            <a href="/" class="reset-link">× リセット</a>
+        {% endif %}
+    </div>
+
+    <h1>ボス攻略</h1>
+
+    {% if search_query %}
+        <p style="text-align:center; color:#666;">"{{ search_query }}" の検索結果</p>
+    {% endif %}
+
+    <div class="form-container">
+        <form action="/" method="POST">
+            <label>ゲームタイトル</label>
+            <input type="text" name="game_name" placeholder="例： FF14" required>
+            <label>ボス名</label>
+            <input type="text" name="boss_name" placeholder="例：善王モグル" required>
+            <label>死因・対策メモ</label>
+            <textarea name="memo" rows="3" placeholder="例：召喚される雑魚敵を素早く倒す"></textarea>
+            <button type="submit" class="add-btn">記録する</button>
+        </form>
+    </div>
+
+    <div>
+        {% for memo in memos %}
+        <div class="memo-card {% if memo[4] == 1 %}cleared{% endif %}">
+            <div class="actions">
+                <a href="/toggle/{{ memo[0] }}" class="btn toggle-btn">
+                    {% if memo[4] == 1 %}討伐済{% else %}討伐！{% endif %}
+                </a>
+                <a href="/delete/{{ memo[0] }}" class="btn delete-btn" onclick="return confirm('削除しますか？');">削除</a>
+            </div>
+            <div class="game-title">{{ memo[1] }}</div>
+            <div class="boss-name">VS {{ memo[2] }}</div>
+            <div class="memo-text">{{ memo[3] }}</div>
+        </div>
+        {% else %}
+            <p style="text-align:center; color:#999;">データがありません。</p>
+        {% endfor %}
+    </div>
+
+</body>
+</html>
